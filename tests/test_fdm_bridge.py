@@ -141,6 +141,42 @@ class BridgeTests(TestCase):
                     asyncio.run(bridge.resolve_source(PASTE))
                 launch.assert_not_awaited()
 
+    def test_transport_failure_uses_background_browser(self):
+        fake_tab = object()
+        fake_browser = SimpleNamespace(get=AsyncMock(return_value=fake_tab), stop=AsyncMock())
+        with patch.object(bridge, "scrape_paste_http", side_effect=bridge.PrivateBinConnectionError("getaddrinfo failed")), \
+             patch.object(bridge, "start_browser", new=AsyncMock(return_value=fake_browser)), \
+             patch.object(bridge, "scrape_paste_browser", new=AsyncMock(return_value=[FF, FF2, FF])) as scrape, \
+             patch.object(bridge, "resolve_direct_http", side_effect=AssertionError("too early")):
+            data = asyncio.run(bridge.resolve_source(PASTE))
+        scrape.assert_awaited_once_with(fake_tab, PASTE)
+        fake_browser.stop.assert_awaited_once()
+        self.assertEqual([item["source_url"] for item in data["items"]], [FF, FF2])
+        self.assertTrue(all("direct_url" not in item for item in data["items"]))
+
+    def test_both_network_errors_are_preserved(self):
+        fake_browser = SimpleNamespace(get=AsyncMock(return_value=object()), stop=AsyncMock(side_effect=RuntimeError("shutdown")))
+        with patch.object(bridge, "scrape_paste_http", side_effect=bridge.PrivateBinConnectionError("getaddrinfo failed")), \
+             patch.object(bridge, "start_browser", new=AsyncMock(return_value=fake_browser)), \
+             patch.object(bridge, "scrape_paste_browser", new=AsyncMock(side_effect=RuntimeError("page unavailable"))):
+            with self.assertRaisesRegex(RuntimeError, "getaddrinfo failed.*page unavailable"):
+                asyncio.run(bridge.resolve_source(PASTE))
+        fake_browser.stop.assert_awaited_once()
+
+    def test_transport_failure_is_typed(self):
+        with patch.object(bridge, "_http_open", side_effect=urllib.error.URLError(OSError(11001, "getaddrinfo failed"))), \
+             patch.object(bridge.time, "sleep"):
+            with self.assertRaisesRegex(bridge.PrivateBinConnectionError, "getaddrinfo failed"):
+                bridge.fetch_privatebin_json(PASTE)
+
+    def test_background_list_waits_for_stable_entries(self):
+        tab = SimpleNamespace(get=AsyncMock())
+        snapshots = [("", [FF]), ("", [FF, FF2]), ("", [FF, FF2]), ("", [FF, FF2])]
+        with patch.object(bridge, "wait_page", new=AsyncMock()), \
+             patch.object(bridge, "page_text_and_links", new=AsyncMock(side_effect=snapshots)), \
+             patch.object(bridge.asyncio, "sleep", new=AsyncMock()):
+            self.assertEqual(asyncio.run(bridge.scrape_paste_browser(tab, PASTE)), [FF, FF2])
+
     def test_browser_cleanup_does_not_mask_original_error(self):
         fake_browser = SimpleNamespace(stop=AsyncMock(side_effect=RuntimeError("no close frame received or sent")))
         asyncio.run(bridge.stop_browser_safely(fake_browser))

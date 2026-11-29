@@ -2,7 +2,7 @@
 
 **FTGirl DDL FDM** é uma extensão para o Free Download Manager que transforma o espelho de links diretos **FuckingFast** das páginas FitGirl em uma lista selecionável de arquivos dentro do FDM.
 
-> Versão atual: **1.1.4**  
+> Versão atual: **1.1.5**  
 > Idioma: [English](README.md) · **Português (Brasil)**
 
 ## Como funciona
@@ -35,11 +35,11 @@ O link direto é resolvido apenas quando cada arquivo inicia, evitando que links
 
 ## Como instalar a extensão no Free Download Manager
 
-1. Baixe `FTGirl-DDL-FDM-v1.1.4.fda` na Release do projeto.
+1. Baixe `FTGirl-DDL-FDM-v1.1.5.fda` na Release do projeto.
 2. Abra o **Free Download Manager**.
 3. Abra o menu do FDM e acesse **Add-ons**.
 4. Escolha **Install add-on from file...** / **Instalar add-on a partir de arquivo...**.
-5. Selecione `FTGirl-DDL-FDM-v1.1.4.fda`.
+5. Selecione `FTGirl-DDL-FDM-v1.1.5.fda`.
 6. Autorize a permissão `launchPython` quando o FDM solicitar.
 7. Caso o FDM ofereça a instalação do Python, permita.
 8. Reinicie o FDM após a instalação.
@@ -133,17 +133,17 @@ bash build/build.sh
 O build gera:
 
 ```text
-FTGirl-DDL-FDM-v1.1.4.fda
+FTGirl-DDL-FDM-v1.1.5.fda
 ```
 
 ## Arquivos da Release
 
 A Release estável contém:
 
-- `FTGirl-DDL-FDM-v1.1.4.fda` — extensão instalável no Free Download Manager.
-- `FTGirl-DDL-FDM-v1.1.4-source.zip` — código-fonte completo da mesma versão.
+- `FTGirl-DDL-FDM-v1.1.5.fda` — extensão instalável no Free Download Manager.
+- `FTGirl-DDL-FDM-v1.1.5-source.zip` — código-fonte completo da mesma versão.
 
-## Compatibilidade com o projeto original (v1.1.4)
+## Compatibilidade com o projeto original (v1.1.5)
 
 - Integração adaptada do **fitgirl-ddl-ng v0.4.14**, publicado em 08/11/2026, no [commit `8dbe0984`](https://github.com/mokurin000/fitgirl-ddl-ng/commit/8dbe09842d92551027da44d808a548d40d178afc).
 - Zendriver **0.17.1** e Python **3.11+**.
@@ -161,6 +161,6 @@ O conceito do backend e o projeto original **fitgirl-ddl-ng** foram criados por 
 
 O FTGirl DDL FDM adapta esse trabalho para o formato de add-on do Free Download Manager e adiciona a integração específica de playlist/parser do FDM, tratamento do PrivateBin e fluxo de download arquivo por arquivo.
 
-### Diagnóstico de listas PrivateBin (v1.1.4)
+### Diagnóstico de listas PrivateBin (v1.1.5)
 
-As listas PrivateBin usam somente a API JSON e descriptografia local. Nenhum navegador é aberto para um link de lista; falhas de API, rede ou descriptografia são exibidas diretamente. O navegador headless continua disponível para outros tipos de origem suportados. Baixe apenas arquivos que você tem autorização para obter.
+As listas PrivateBin usam primeiro a API JSON e a descriptografia local. Somente em falhas de conexão, o complemento tenta a conexão normal do navegador em modo headless. Nenhuma janela é aberta; caso ambas as tentativas falhem, os dois erros são exibidos. Não há alteração do DNS nem contorno de verificação interativa. Listas inválidas ou não autenticadas são reportadas diretamente. Baixe apenas arquivos que você tem autorização para obter.
