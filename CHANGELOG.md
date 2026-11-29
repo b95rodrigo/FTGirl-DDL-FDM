@@ -2,6 +2,14 @@
 
 All notable changes to FTGirl DDL FDM are documented in this file.
 
+## [1.1.4] - 2026-11-29
+
+### Fixed
+
+- Run the auxiliary Chromium browser in headless mode for article processing and individual file fallback, including isolated-profile retries.
+- Retain HTTP-first individual resolution, local PrivateBin parsing, playlist selection and on-demand downloads.
+- Add regression tests for both browser startup paths. Interactive verification is not bypassed.
+
 ## [1.1.3] - 2026-11-24
 
 ### Fixed

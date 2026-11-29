@@ -423,6 +423,7 @@ def find_browser_executable() -> str | None:
 
 
 async def start_browser():
+    """Start a background browser only; never open an interactive window."""
     zd = ensure_zendriver()
     browser_path = find_browser_executable()
     if not browser_path:
@@ -430,7 +431,7 @@ async def start_browser():
 
     PROFILE_DIR.mkdir(parents=True, exist_ok=True)
     config = zd.Config(
-        headless=False,
+        headless=True,
         browser_executable_path=browser_path,
         user_data_dir=str(PROFILE_DIR),
         sandbox=False,
@@ -444,7 +445,7 @@ async def start_browser():
         # the exact failure emitted by Zendriver in restricted/elevated runtimes.
         isolated = Path(tempfile.mkdtemp(prefix="fitgirl-ddl-ng-profile-"))
         config = zd.Config(
-            headless=False,
+            headless=True,
             browser_executable_path=browser_path,
             user_data_dir=str(isolated),
             sandbox=False,
@@ -565,7 +566,7 @@ async def scrape_fitgirl_post(tab, url: str) -> list[str]:
     ]
     if pastes:
         return scrape_paste_http(pastes[0])
-    raise RuntimeError("Filehoster: FuckingFast links were not found on the FitGirl page")
+    raise RuntimeError("Filehoster: FuckingFast links were not found on the FitGirl page. If the site requires interactive verification, automatic processing is unavailable.")
 
 async def extract_direct_browser(tab, original_url: str) -> str:
     """Resolve a selected file using the upstream 0.4.14 HTMX POST contract."""
@@ -617,7 +618,7 @@ async def extract_direct_browser(tab, original_url: str) -> str:
         if attempt < 4:
             await asyncio.sleep(min(2 ** attempt, 16))
 
-    raise RuntimeError(f"FuckingFast /go failed after 5 attempts ({last_error})")
+    raise RuntimeError(f"FuckingFast /go failed after 5 attempts ({last_error}). If the site requires interactive verification, automatic processing is unavailable.")
 
 def resolve_many_http(urls: list[str]) -> tuple[list[dict[str, str]], list[tuple[str, str]]]:
     resolved: list[dict[str, str]] = []
