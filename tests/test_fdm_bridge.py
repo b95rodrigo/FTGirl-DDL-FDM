@@ -11,7 +11,7 @@ import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import TestCase
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 import zlib
 
 MODULE_FILE = Path(__file__).resolve().parents[1] / "plugin" / "python" / "fdm_bridge.py"
@@ -98,6 +98,26 @@ class PrivateBinTests(TestCase):
 
     def test_uncompressed(self):
         self.assertEqual(bridge._decode_privatebin_payload(b'{"paste":"hi"}', "none"), {"paste": "hi"})
+
+
+class BrowserModeTests(TestCase):
+    def test_background_browser_on_initial_launch(self):
+        config = SimpleNamespace()
+        zd = SimpleNamespace(Config=Mock(return_value=config), start=AsyncMock(return_value='browser'))
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(bridge, 'PROFILE_DIR', Path(tmp) / 'profile'), patch.object(bridge, 'ensure_zendriver', return_value=zd), patch.object(bridge, 'find_browser_executable', return_value='chrome'):
+                self.assertEqual(asyncio.run(bridge.start_browser()), 'browser')
+        self.assertIs(zd.Config.call_args.kwargs['headless'], True)
+        zd.start.assert_awaited_once_with(config=config)
+
+    def test_background_browser_on_isolated_profile_retry(self):
+        zd = SimpleNamespace(Config=Mock(side_effect=[object(), object()]), start=AsyncMock(side_effect=[OSError('profile locked'), 'browser']))
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(bridge, 'PROFILE_DIR', Path(tmp) / 'profile'), patch.object(bridge, 'ensure_zendriver', return_value=zd), patch.object(bridge, 'find_browser_executable', return_value='chrome'), patch.object(bridge.tempfile, 'mkdtemp', return_value=str(Path(tmp) / 'isolated')):
+                self.assertEqual(asyncio.run(bridge.start_browser()), 'browser')
+        self.assertEqual(zd.start.await_count, 2)
+        self.assertTrue(all(call.kwargs['headless'] is True for call in zd.Config.call_args_list))
+        self.assertNotEqual(zd.Config.call_args_list[0].kwargs['user_data_dir'], zd.Config.call_args_list[1].kwargs['user_data_dir'])
 
 
 class BridgeTests(TestCase):

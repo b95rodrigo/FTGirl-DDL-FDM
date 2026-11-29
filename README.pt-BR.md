@@ -2,7 +2,7 @@
 
 **FTGirl DDL FDM** é uma extensão para o Free Download Manager que transforma o espelho de links diretos **FuckingFast** das páginas FitGirl em uma lista selecionável de arquivos dentro do FDM.
 
-> Versão atual: **1.1.3**  
+> Versão atual: **1.1.4**  
 > Idioma: [English](README.md) · **Português (Brasil)**
 
 ## Como funciona
@@ -35,11 +35,11 @@ O link direto é resolvido apenas quando cada arquivo inicia, evitando que links
 
 ## Como instalar a extensão no Free Download Manager
 
-1. Baixe `FTGirl-DDL-FDM-v1.1.3.fda` na Release do projeto.
+1. Baixe `FTGirl-DDL-FDM-v1.1.4.fda` na Release do projeto.
 2. Abra o **Free Download Manager**.
 3. Abra o menu do FDM e acesse **Add-ons**.
 4. Escolha **Install add-on from file...** / **Instalar add-on a partir de arquivo...**.
-5. Selecione `FTGirl-DDL-FDM-v1.1.3.fda`.
+5. Selecione `FTGirl-DDL-FDM-v1.1.4.fda`.
 6. Autorize a permissão `launchPython` quando o FDM solicitar.
 7. Caso o FDM ofereça a instalação do Python, permita.
 8. Reinicie o FDM após a instalação.
@@ -86,9 +86,9 @@ Os arquivos `.rar` serão exibidos separadamente, cada um baixando através do l
 
 Na primeira execução, o bridge Python instala as dependências em uma pasta temporária do usuário. Nas próximas execuções elas são reutilizadas. Desde a v1.1.2, o pip instala sem usar seu cache compartilhado para evitar erros de acesso negado no Windows, inclusive na compilação do grapheme.
 
-Para links normais de `paste.fitgirl-repacks.site`, a descriptografia do PrivateBin é feita localmente e não precisa abrir o navegador. Um navegador baseado em Chromium é utilizado apenas como fallback quando o caminho HTTP não consegue resolver uma página suportada.
+Para links normais de `paste.fitgirl-repacks.site`, a descriptografia do PrivateBin é feita localmente e não precisa abrir o navegador. Para páginas de conteúdo e resolução individual que exigem navegador, o Chromium roda em modo headless, sem abrir uma janela.
 
-O FTGirl DDL FDM **não** inclui serviço de bypass automático de CAPTCHA/Turnstile. Caso algum fallback exija uma verificação interativa legítima no navegador, conclua-a manualmente.
+O FTGirl DDL FDM **não** inclui serviço de bypass automático de CAPTCHA/Turnstile. Caso o site exija verificação interativa, a operação automática pode falhar; o complemento não abre uma janela nem contorna a verificação.
 
 ## Estrutura do projeto
 
@@ -133,17 +133,17 @@ bash build/build.sh
 O build gera:
 
 ```text
-FTGirl-DDL-FDM-v1.1.3.fda
+FTGirl-DDL-FDM-v1.1.4.fda
 ```
 
 ## Arquivos da Release
 
 A Release estável contém:
 
-- `FTGirl-DDL-FDM-v1.1.3.fda` — extensão instalável no Free Download Manager.
-- `FTGirl-DDL-FDM-v1.1.3-source.zip` — código-fonte completo da mesma versão.
+- `FTGirl-DDL-FDM-v1.1.4.fda` — extensão instalável no Free Download Manager.
+- `FTGirl-DDL-FDM-v1.1.4-source.zip` — código-fonte completo da mesma versão.
 
-## Compatibilidade com o projeto original (v1.1.3)
+## Compatibilidade com o projeto original (v1.1.4)
 
 - Integração adaptada do **fitgirl-ddl-ng v0.4.14**, publicado em 08/11/2026, no [commit `8dbe0984`](https://github.com/mokurin000/fitgirl-ddl-ng/commit/8dbe09842d92551027da44d808a548d40d178afc).
 - Zendriver **0.17.1** e Python **3.11+**.
@@ -161,6 +161,6 @@ O conceito do backend e o projeto original **fitgirl-ddl-ng** foram criados por 
 
 O FTGirl DDL FDM adapta esse trabalho para o formato de add-on do Free Download Manager e adiciona a integração específica de playlist/parser do FDM, tratamento do PrivateBin e fluxo de download arquivo por arquivo.
 
-### Diagnóstico de listas PrivateBin (v1.1.3)
+### Diagnóstico de listas PrivateBin (v1.1.4)
 
-As listas PrivateBin usam somente a API JSON e descriptografia local. Nenhum navegador é aberto para um link de lista; falhas de API, rede ou descriptografia são exibidas diretamente. O navegador continua disponível para outros tipos de origem suportados. Baixe apenas arquivos que você tem autorização para obter.
+As listas PrivateBin usam somente a API JSON e descriptografia local. Nenhum navegador é aberto para um link de lista; falhas de API, rede ou descriptografia são exibidas diretamente. O navegador headless continua disponível para outros tipos de origem suportados. Baixe apenas arquivos que você tem autorização para obter.
