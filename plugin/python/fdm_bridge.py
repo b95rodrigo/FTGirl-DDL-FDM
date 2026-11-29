@@ -164,6 +164,10 @@ def _http_open(req: urllib.request.Request, opener=None, timeout: float = 25.0):
     return opener.open(req, timeout=timeout)
 
 
+class PrivateBinConnectionError(RuntimeError):
+    """Transport failure before the PrivateBin payload was received."""
+
+
 def fetch_privatebin_json(url: str) -> dict[str, Any]:
     request_url, _fragment = urldefrag(url)
     req = urllib.request.Request(
@@ -188,7 +192,7 @@ def fetch_privatebin_json(url: str) -> dict[str, Any]:
                 raise RuntimeError(f"PrivateBin HTTP {exc.code}") from exc
         except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
             if attempt == 2:
-                raise RuntimeError(f"PrivateBin connection failed: {getattr(exc, 'reason', exc)}") from exc
+                raise PrivateBinConnectionError(f"PrivateBin connection failed: {getattr(exc, 'reason', exc)}") from exc
         time.sleep(2 ** attempt)
     if len(body) > 4 * 1024 * 1024:
         raise RuntimeError("PrivateBin response exceeds the supported size")
@@ -493,26 +497,30 @@ async def page_text_and_links(tab) -> tuple[str, list[str]]:
 
 
 async def scrape_paste_browser(tab, url: str) -> list[str]:
+    _validated_host(url, {"paste.fitgirl-repacks.site"})
     await tab.get(url)
     await wait_page(tab)
 
     deadline = time.monotonic() + 45
-    seen: list[str] = []
+    previous: list[str] = []
+    stable = 0
     while time.monotonic() < deadline:
         text, links = await page_text_and_links(tab)
-        candidates = [link for link in links if "fuckingfast.co/" in link.lower()]
-        candidates.extend(FF_RE.findall(text))
-        for link in candidates:
-            link = link.rstrip(".,);]")
-            if link not in seen:
-                seen.append(link)
-        if seen:
-            return seen
+        candidates = links + FF_RE.findall(text)
+        current = list(dict.fromkeys(
+            cleaned for link in candidates
+            if is_ff_page(cleaned := link.rstrip(".,);]"))
+        ))
+        # Wait for the rendered list to stabilize before returning it.
+        stable = stable + 1 if current and current == previous else 0
+        previous = current
+        if stable >= 2:
+            return current
         await asyncio.sleep(1.0)
 
     raise RuntimeError(
-        "No FuckingFast links became visible in the paste page. "
-        "If the browser shows a verification page, complete it and try again."
+        "PrivateBin did not expose a complete file list in the background browser. "
+        "Check the connection and whether the page is available without interactive verification."
     )
 
 
@@ -686,9 +694,23 @@ async def resolve_source(url: str) -> dict[str, Any]:
         # Preserve the FDM contract: never resolve signed URLs in playlist stage.
         try:
             source_urls = scrape_paste_http(url)
+        except PrivateBinConnectionError as http_exc:
+            # If Python's network path is unavailable, try the normal browser
+            # network path, with no window, DNS overrides or challenge bypass.
+            try:
+                browser = await start_browser()
+                try:
+                    tab = await browser.get("about:blank")
+                    source_urls = await scrape_paste_browser(tab, url)
+                finally:
+                    await stop_browser_safely(browser)
+            except Exception as browser_exc:
+                raise RuntimeError(
+                    f"PrivateBin connection failed in both paths: HTTP: {http_exc}; "
+                    f"background browser: {type(browser_exc).__name__}: {browser_exc}"
+                ) from browser_exc
         except Exception as exc:
-            # A paste is a list, not a browser navigation request. Preserve
-            # the real API/decryption error instead of opening Chromium.
+            # Do not retry invalid/deleted or unauthenticated pastes in a browser.
             raise RuntimeError(f"PrivateBin list could not be read locally ({type(exc).__name__}): {exc}") from exc
     elif host in {"fitgirl-repacks.site", "www.fitgirl-repacks.site"}:
         _validated_host(url, {"fitgirl-repacks.site", "www.fitgirl-repacks.site"})

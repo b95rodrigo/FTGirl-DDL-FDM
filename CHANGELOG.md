@@ -2,6 +2,15 @@
 
 All notable changes to FTGirl DDL FDM are documented in this file.
 
+## [1.1.5] - 2026-11-29
+
+### Fixed
+
+- Restore the headless browser fallback for PrivateBin transport failures only, including DNS resolution errors.
+- Preserve both network errors if neither route succeeds; do not override DNS or retry invalid/decryption failures in the browser.
+- Wait for the rendered list to stabilize, keep host validation and defer file resolution until FDM requests each item.
+- Add transport failure, fallback and list stability regression tests.
+
 ## [1.1.4] - 2026-11-29
 
 ### Fixed

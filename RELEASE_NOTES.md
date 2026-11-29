@@ -1,11 +1,10 @@
-# FTGirl DDL FDM v1.1.4
+# FTGirl DDL FDM v1.1.5
 
-Silent browser hotfix. Upstream v0.4.14 and the FDM UUID remain unchanged.
+PrivateBin network fallback hotfix. Upstream v0.4.14 and FDM UUID unchanged.
 
-- Start the auxiliary Chromium browser in headless mode, including profile recovery.
-- Keep PrivateBin lists local and per-file HTTP resolution as the first option.
-- Preserve selection of individual or all files inside FDM, without changing the playlist contract.
-- Keep the previous Windows dependency-install fixes.
-- Interactive site verification is not bypassed; automatic processing may fail if required.
+- Try the normal headless browser connection only if the local PrivateBin HTTP transport fails, including DNS errors.
+- Keep both error messages if neither route works, without changing DNS settings or bypassing interactive verification.
+- Wait for the list to stabilize before returning individual entries to FDM.
+- Preserve the Windows pip fix and silent browser mode.
 
-Install over the previous add-on and restart FDM. Live Windows/FDM and host behavior still require user validation.
+This cannot restore an unavailable server or guarantee connectivity on the user's network. Live FDM validation remains necessary. Only download authorized files.
